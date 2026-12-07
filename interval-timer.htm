@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>interval-timer</title>
+</head>
+
+<body>
+    <a href="index.htm">index</a>
+    <p>work (seconds) <input id="work" type="number" inputmode="numeric" value="40"></p>
+    <p>exercises <input id="exercises" type="number" inputmode="numeric" value="5"></p>
+    <p>rounds <input id="rounds" type="number" inputmode="numeric" value="3"></p>
+    <p>round reset (seconds) <input id="reset" type="number" inputmode="numeric" value="60"></p>
+    <p><button onclick="this.disabled = true; start()">start</button></p>
+    <p id="out"></p>
+
+    <script>
+        function start() {
+            var w = +work.value, n = +exercises.value, r = +rounds.value, z = +reset.value;
+            var plan = [];
+            for (var i = 1; i <= r; i++) {
+                for (var j = 1; j <= n; j++) plan.push(["round " + i + "/" + r + ", exercise " + j + "/" + n, w]);
+                if (i < r) plan.push(["reset", z]);
+            }
+
+            var audio = new AudioContext();
+            navigator.wakeLock?.request("screen");
+
+            var t0 = Date.now(), shown = -1;
+            setInterval(function () {
+                var s = (Date.now() - t0) / 1000, k = 0;
+                while (k < plan.length && s >= plan[k][1]) s -= plan[k++][1];
+                if (k != shown) {
+                    shown = k;
+                    var beep = audio.createOscillator();
+                    beep.connect(audio.destination);
+                    beep.start();
+                    beep.stop(audio.currentTime + 0.2);
+                }
+                out.textContent = k < plan.length ? plan[k][0] + ": " + Math.ceil(plan[k][1] - s) : "done";
+            }, 200);
+        }
+    </script>
+</body>
+
+</html>
